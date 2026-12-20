@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ركن جواد">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FDFBF7">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<title>ركن جواد</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/pass.css?v=1">
+<style>
+:root{--bg:#FDFBF7;--surface:#F4F1EA;--card:#FAF6EE;--ink:#1A1A2E;--muted:#55556A;--orange:#E67E22;--orange-soft:#FBE3CC;
+  --blue:#3498DB;--blue-soft:#D8EAF7;--green:#4E9A6A;--green-soft:#DCEFE2;--gold:#F2B43A;--line:#E4DCCD;--fs:22px;--radius:22px;
+  --stim:'Amiri','Traditional Arabic','Geeza Pro',serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Readex Pro","Geeza Pro",Tahoma,sans-serif;font-size:var(--fs);line-height:1.8;word-spacing:.18em;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 100px;padding-top:max(16px,env(safe-area-inset-top))}
+h2{font-size:calc(var(--fs)*1.25);margin:0 0 6px;line-height:1.5}
+.hero{background:linear-gradient(135deg,var(--orange-soft),var(--blue-soft));border-radius:28px;padding:20px 22px;margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.hello{font-size:calc(var(--fs)*1.4);margin:0}.kid{color:var(--orange)}
+.motto{margin:4px 0 0;font-size:calc(var(--fs)*.85)}
+.hero-side{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.stars-chip{background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 18px;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.tab{display:flex;flex-direction:column;align-items:center;background:var(--surface);border:3px solid transparent;border-radius:20px;padding:10px 4px;font-size:calc(var(--fs)*1.2);min-height:84px}
+.tab span{font-size:calc(var(--fs)*.68);font-weight:600}
+.tab.active{background:var(--card);border-color:var(--orange)}
+.panel{display:none}.panel.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.btn{min-height:60px;padding:10px 22px;border-radius:18px;background:var(--surface);border:2px solid var(--line);font-size:calc(var(--fs)*.8);font-weight:600;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:var(--bg)}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.btn.done{background:var(--green);border-color:var(--green);color:var(--bg);width:100%;margin-top:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.controls .btn{flex:1 1 150px}
+.muted{color:var(--muted);font-size:calc(var(--fs)*.72)}
+/* المهمة */
+.road{display:flex;gap:6px;margin:4px 0 14px}
+.road span{flex:1;text-align:center;font-size:calc(var(--fs)*1.1);padding:6px 0;border-radius:14px;background:var(--surface);opacity:.5}
+.road span.on{opacity:1;background:var(--orange-soft);outline:3px solid var(--orange)}
+.road span.ok{opacity:1;background:var(--green-soft)}
+.big{font-family:var(--stim);font-size:min(30vw,170px);text-align:center;line-height:1.45;margin:6px 0}
+.hear{display:block;margin:10px auto;width:110px;height:110px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:50px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.choices.two{grid-template-columns:1fr 1fr}
+.choice{min-height:120px;border-radius:22px;border:3px solid var(--line);background:var(--surface);font-family:var(--stim);font-size:min(16vw,84px);font-weight:700;line-height:1.3}
+.choice.num{font-family:inherit;font-size:min(12vw,56px)}
+.choice.right{background:var(--green-soft);border-color:var(--green);transform:scale(1.05);transition:transform .2s}
+.choice.glow{border-color:var(--gold);background:#FFF4D6}
+.choice.dim{opacity:.35}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.seq{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.seq b{min-width:72px;text-align:center;background:var(--surface);border-radius:16px;padding:6px 10px;font-size:calc(var(--fs)*1.6)}
+.seq b.gap{background:var(--orange-soft);outline:3px dashed var(--orange)}
+.build{display:flex;justify-content:center;gap:8px;align-items:center;margin:8px 0}
+.slot{min-width:110px;min-height:110px;border-radius:20px;border:3px dashed var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--stim);font-size:76px}
+#trace{width:100%;height:300px;display:block;border-radius:20px;border:2px dashed var(--line);background:var(--surface);touch-action:none}
+.sis{display:flex;gap:8px;justify-content:center;margin-top:18px;opacity:.55}
+.sis button{min-height:44px;min-width:70px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.cheer{text-align:center;font-size:calc(var(--fs)*1.05);min-height:1.8em;margin-top:10px}
+.end{text-align:center;padding:24px 0}.end .e{font-size:84px}
+.wins{display:flex;flex-wrap:wrap;gap:8px}
+.wins span{font-family:var(--stim);font-size:34px;background:var(--green-soft);border-radius:14px;padding:0 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:999px;opacity:0;transition:.3s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.fp-host{display:flex}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1 class="hello">أهلاً يا <span class="kid">جواد</span> 👋</h1>
+      <p class="motto" id="motto">كل يوم خطوة… وأنت تقدر 💪</p>
+    </div>
+    <div class="hero-side">
+      <div class="stars-chip">⭐ <span id="starCount">٠</span></div>
+      <div class="fp-host" id="fpHost"></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="mission">🚀<span>مهمتي</span></button>
+    <button class="tab" data-tab="play">🎮<span>العب</span></button>
+    <button class="tab" data-tab="wins">🏆<span>إنجازاتي</span></button>
+    <button class="tab" data-tab="sis">👩‍🏫<span>لأختي</span></button>
+  </nav>
+
+  <section id="mission" class="panel active"><div id="mBox" class="card"><p class="muted">جارٍ التحميل…</p></div></section>
+  <section id="play" class="panel"><div id="pBox" class="card"></div></section>
+  <section id="wins" class="panel"><div id="wBox" class="card"></div></section>
+  <section id="sis" class="panel"><div id="sBox" class="card"></div></section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/convex@1.42.2/dist/browser.bundle.js"></script>
+<script src="../shared/pass.js?v=2"></script>
+<script>
+/* =========================================================
+   ركن جواد — نفس روح ركن جهاد، ومبنية على خطة جواد:
+   - بطاقات الأسبوع الحالي فقط (من plan/state)
+   - لا أحمر ولا «خطأ»: البطاقة الصح تلمع ويسمع صوتها
+   - قاعدة النجاح: غلطتين ورا بعض ← السؤال اللي بعده أسهل (خيارين)
+   - كل محطة قصيرة، والمهمة كلها ~٨ دقائق
+   - «تحدّي البداية» هو فحص الخطة نفسه، تسجّله أخته بأزرار صغيرة لا تلفت نظره
+   ========================================================= */
+const WEEKS = [
+  ['بَ','بُ','مَ','مُ','لَ','لُ','سَ','سُ'],
+  ['بِ','مِ','لِ','سِ','بُ','مَ','لُ','سَ'],
+  ['بَا','بُو','بِي','مَا','مُو','نَ','نُ','تِ'],
+  ['بَاب','نَام','سُور','نُور','تُوت','دَار','دُود','رِيم'],
+  ['سَمَك','لَبَن','قَلَم','بَلَد','كَتَبَ','دَرَسَ','رَسَمَ','نَزَلَ'],
+  ['نَامَ تَامِر','رَسَمَ بَاب','لَبَن بَارِد','قَلَم سَامِي','كَتَبَ نُور','سَمَك كَبِير']
+];
+const HARD_NUMS = [7,8,9,15,16,17,18,19,27,28];
+const CHEERS = ['ممتاز! 🌟','رائع! 🎉','أحسنت! 💪','بطل! 🏆','كذا! 👏'];
+const MOTTOS = ['كل يوم خطوة… وأنت تقدر 💪','الغلط يعلّمنا، والتدريب يسهّلها 🌱','اللي كان صعب أمس صار سهل اليوم ⭐','الأبطال يجربون مرة ثانية 🦸'];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const hex = s => [...s].map(c => c.codePointAt(0).toString(16)).join('-');
+const today = () => new Date().toLocaleDateString('en-CA');
+const shuffle = a => { a = [...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+let recs = {}, put = () => Promise.resolve(), ready = false;
+
+function weekN(){ return Math.min(Math.max(((recs['plan/state']||{}).week|0)||1,1),6); }
+function cards(){ return WEEKS[weekN()-1]; }
+function audio(it){ const a = recs['plan/a-'+hex(it)]; return a && a.d ? a.d : null; }
+function voiced(){ return cards().filter(audio); }
+let curAudio = null;
+function play(it){ const d = audio(it); if(!d) return Promise.resolve(); if(curAudio) curAudio.pause(); curAudio = new Audio(d);
+  return new Promise(r => { curAudio.onended = r; curAudio.onerror = r; curAudio.play().catch(r); }); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1800); }
+function stars(){ return (recs['plan/corner']||{}).stars||0; }
+function addStars(n){ const c = Object.assign({stars:0}, recs['plan/corner']); c.stars = (c.stars||0)+n; recs['plan/corner']=c; put('plan/corner', c).catch(()=>{}); $('#starCount').textContent = AR(c.stars); if(window.FamilyPass) FamilyPass.xp(n*60); }
+
+/* ---------- التبويبات ---------- */
+$$('.tab').forEach(t => t.onclick = () => { $$('.tab').forEach(x => x.classList.toggle('active', x===t)); $$('.panel').forEach(p => p.classList.toggle('active', p.id===t.dataset.tab)); renderTab(t.dataset.tab); });
+function renderTab(id){ if(id==='mission' && !M) missionHome(); if(id==='play') playHome(); if(id==='wins') renderWins(); if(id==='sis') renderSis(); }
+
+/* =========================================================
+   محطات صغيرة قابلة لإعادة الاستخدام
+   كل محطة: run(box, done) — done(نتائج)
+   ========================================================= */
+function choiceRound({box, n, make, title, onEnd}){
+  let i = 0, miss = 0, okCount = 0, log = [];
+  const next = () => {
+    if(i >= n) return onEnd({ok: okCount, n, log});
+    const q = make(miss >= 2);
+    let tries = 0, locked = false;
+    box.innerHTML = `<h2>${title}</h2><div class="muted">${AR(i+1)} من ${AR(n)}</div>${q.head}
+      <div class="choices ${q.opts.length===2?'two':''}">${q.opts.map((o,k)=>`<button class="choice ${q.cls||''}" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="cheer" id="cheer"></div>`;
+    if(q.hearBtn) box.querySelector('.hear').onclick = () => play(q.answer);
+    if(q.auto) setTimeout(() => play(q.answer), 350);
+    box.querySelectorAll('.choice').forEach(b => b.onclick = async () => {
+      if(locked) return; locked = true;
+      const right = q.opts[+b.dataset.k] === q.answer;
+      if(tries===0) log.push({item:q.answer, ok:right});
+      if(right){
+        b.classList.add('right'); box.querySelector('#cheer').textContent = pick(CHEERS);
+        if(tries===0){ okCount++; miss = 0; addStars(1); }
+        i++; setTimeout(next, 900);
+      } else {
+        tries++; miss++; b.classList.add('shake','dim');
+        const rb = [...box.querySelectorAll('.choice')].find(x => q.opts[+x.dataset.k]===q.answer);
+        rb.classList.add('glow'); box.querySelector('#cheer').textContent = 'هذي هي 👆 جرّب تضغطها';
+        await play(q.answer); locked = false;
+        if(tries >= 2){ i++; setTimeout(next, 600); }
+      }
+    });
+  };
+  next();
+}
+function listenStation(box, onEnd, n=5){
+  const pool = voiced();
+  if(pool.length < 2){ box.innerHTML = `<h2>🎧 اسمع واختار</h2><p>الأصوات ما تسجّلت لهالأسبوع 🎙️</p><div class="controls"><button class="btn primary" id="sk">كمّل ←</button></div>`; box.querySelector('#sk').onclick = () => onEnd({ok:0,n:0,log:[]}); return; }
+  choiceRound({box, n, title:'🎧 اسمع واختار', onEnd, make: easy => {
+    const answer = pick(pool), same = pool.filter(c => c!==answer && c[0]===answer[0]);
+    const others = shuffle(same.length ? same : pool.filter(c => c!==answer));
+    const k = easy || pool.length < 3 ? 1 : 2;
+    return {answer, opts: shuffle([answer, ...others.slice(0,k)]), auto:true, hearBtn:true, head:`<button class="hear" aria-label="اسمع">🔊</button>`};
+  }});
+}
+function numberStation(box, onEnd, n=4){
+  const max = weekN() >= 3 ? 30 : 20;
+  choiceRound({box, n, title:'🔢 وش الرقم الناقص؟', onEnd, make: easy => {
+    const t = Math.random() < .6 ? pick(HARD_NUMS.filter(x => x < max)) : 2 + Math.floor(Math.random()*(max-3));
+    const seq = [t-2,t-1,t,t+1].filter(x => x>0);
+    const wrong = shuffle([t-1,t+1,t+2,t-2].filter(x => x>0 && x!==t)).slice(0, easy?1:2);
+    return {answer: AR(t), cls:'num', opts: shuffle([t,...wrong]).map(AR),
+      head:`<div class="seq">${seq.map(x => x===t ? '<b class="gap">؟</b>' : `<b>${AR(x)}</b>`).join('')}</div>`};
+  }});
+}
+/* ركّب المقطع: يسمع «بُ» ← يختار الحرف ثم الحركة. تدريب كتابة بلا قلم ولا إملاء */
+const HAR = {'َ':'فتحة','ُ':'ضمة','ِ':'كسرة'};
+function buildStation(box, onEnd, n=3){
+  const pool = voiced().filter(c => [...c].length===2 && HAR[[...c][1]]);
+  if(pool.length < 2) return pickStation(box, onEnd, n);
+  const letters = [...new Set(cards().map(c => [...c][0]))];
+  const hars = [...new Set(cards().map(c => [...c][1]).filter(h => HAR[h]))];
+  let i = 0, ok = 0, log = [];
+  const next = () => {
+    if(i >= n) return onEnd({ok, n, log});
+    const ans = pick(pool), [L, H] = [...ans]; let step = 0, tries = 0;
+    const draw = () => {
+      const opts = step===0 ? shuffle(letters).slice(0,3).concat(letters.slice(0,3).includes(L)?[]:[]) : hars;
+      const list = step===0 ? shuffle([L, ...shuffle(letters.filter(x=>x!==L)).slice(0,2)]) : shuffle(hars);
+      box.innerHTML = `<h2>🧩 ركّب اللي تسمعه</h2><div class="muted">${AR(i+1)} من ${AR(n)} · ${step===0?'اختر الحرف':'الحين اختر الحركة'}</div>
+        <button class="hear">🔊</button>
+        <div class="build"><div class="slot">${step>0 ? esc(L+'ـ') : '?'}</div></div>
+        <div class="choices ${list.length===2?'two':''}">${list.map(o=>`<button class="choice" data-v="${esc(o)}">${step===0 ? esc(o) : esc('ـ'+o)}</button>`).join('')}</div><div class="cheer" id="cheer"></div>`;
+      box.querySelector('.hear').onclick = () => play(ans);
+      if(step===0) setTimeout(() => play(ans), 300);
+      box.querySelectorAll('.choice').forEach(b => b.onclick = async () => {
+        const target = step===0 ? L : H;
+        if(b.dataset.v === target){
+          b.classList.add('right');
+          if(step===0){ step = 1; setTimeout(draw, 500); }
+          else { box.querySelector('.slot').textContent = ans; box.querySelector('#cheer').textContent = pick(CHEERS);
+            if(!tries){ ok++; addStars(1); } log.push({item:ans, ok:!tries}); await play(ans); i++; setTimeout(next, 700); }
+        } else {
+          tries++; b.classList.add('shake','dim');
+          box.querySelectorAll('.choice').forEach(x => { if(x.dataset.v===target) x.classList.add('glow'); });
+          box.querySelector('#cheer').textContent = 'هذي هي 👆'; await play(ans);
+        }
+      });
+    };
+    draw();
+  };
+  next();
+}
+function pickStation(box, onEnd, n=3){ // للأسابيع اللي فيها كلمات: اسمع واختار من ٣
+  listenStation(box, onEnd, n);
+}
+/* ارسم البطاقة بإصبعك وقل صوتها — نسخ، بلا تصحيح */
+function traceStation(box, onEnd){
+  const it = pick(cards().filter(c => /م/.test(c)) .concat(cards()).slice(0,3));
+  box.innerHTML = `<h2>✍️ ارسمها بإصبعك وقل صوتها</h2><p class="muted">امشِ فوق الشكل الباهت</p><canvas id="trace"></canvas>
+    <div class="controls"><button class="btn" id="hearT">🔊 صوتها</button><button class="btn" id="clr">🧽 امسح</button><button class="btn primary" id="okT">✅ خلصت</button></div>`;
+  const cv = box.querySelector('#trace'), ctx = cv.getContext('2d');
+  const sz = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio||1; cv.width = r.width*d; cv.height = r.height*d; ctx.setTransform(d,0,0,d,0,0);
+    ctx.clearRect(0,0,r.width,r.height); ctx.fillStyle='rgba(26,26,46,.13)'; ctx.font=`700 ${Math.min(r.height*.75, r.width/ Math.max(1,[...it].length*.55))}px Amiri, serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.direction='rtl'; ctx.fillText(it, r.width/2, r.height/2);
+    ctx.strokeStyle='#E67E22'; ctx.lineWidth=12; ctx.lineCap='round'; ctx.lineJoin='round'; };
+  sz(); let down = false, drew = 0;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); };
+  cv.onpointermove = e => { if(!down) return; ctx.lineTo(...pos(e)); ctx.stroke(); drew++; };
+  cv.onpointerup = () => down = false;
+  box.querySelector('#clr').onclick = () => { sz(); drew = 0; };
+  box.querySelector('#hearT').onclick = () => play(it);
+  box.querySelector('#okT').onclick = () => { if(drew > 5){ addStars(1); toast('✍️ رسم حلو!'); } onEnd({item:it, drew: drew>5}); };
+}
+/* تحدّي البداية = فحص الخطة. يقرأ جواد البطاقة، وأخته تضغط زر صغير تحت. لا ألوان ولا نتيجة أمامه */
+function probeStation(box, onEnd){
+  const items = shuffle(cards()).slice(0,4), res = []; let i = 0;
+  const next = () => {
+    if(i >= 4) return onEnd(res);
+    box.innerHTML = `<h2>⚡ تحدّي البداية</h2><div class="muted">اقرأها بصوتك · ${AR(i+1)} من ٤</div><div class="big">${esc(items[i])}</div>
+      <div class="sis"><button data-r="ok">✓</button><button data-r="no">↻</button></div><p class="muted" style="text-align:center">الأزرار الصغيرة لأختك</p>`;
+    box.querySelectorAll('.sis button').forEach(b => b.onclick = () => { res.push({item: items[i], r: b.dataset.r}); i++; next(); });
+  };
+  next();
+}
+
+/* =========================================================
+   🚀 المهمة اليومية
+   ========================================================= */
+let M = null;
+const PLAN = [
+  {id:'probe', e:'⚡'}, {id:'listen', e:'🎧'}, {id:'build', e:'🧩'}, {id:'trace', e:'✍️'}, {id:'num', e:'🔢'}
+];
+function missionHome(){
+  const box = $('#mBox'), done = (recs['plan/s-c'+today().replace(/-/g,'')]||{}).done;
+  box.innerHTML = `<h2>🚀 مهمة اليوم</h2>
+    <p>${done ? 'خلّصت مهمة اليوم 🏆 تقدر تعيدها أو تروح «العب».' : '٥ محطات قصيرة، وكل وحدة تعطيك نجوم ⭐'}</p>
+    <div class="road">${PLAN.map(p=>`<span>${p.e}</span>`).join('')}</div>
+    <p class="muted">بطاقات هالأسبوع: <span style="font-family:var(--stim);font-size:1.3em">${cards().join('  ')}</span></p>
+    <div class="controls"><button class="btn primary" id="go1">👩‍🏫 أختي معي — ابدأ</button><button class="btn blue" id="go2">🙋 لحالي — ابدأ</button></div>`;
+  box.querySelector('#go1').onclick = () => startMission(true);
+  box.querySelector('#go2').onclick = () => startMission(false);
+}
+function startMission(withSis){
+  M = {withSis, step: withSis ? 0 : 1, res:{}, id:'c'+today().replace(/-/g,''), created: Date.now()};
+  stepMission();
+}
+function road(){ return `<div class="road">${PLAN.map((p,k)=>`<span class="${k===M.step?'on':k<M.step?'ok':''}">${p.e}</span>`).join('')}</div>`; }
+function stepMission(){
+  const box = $('#mBox');
+  if(M.step >= PLAN.length) return finishMission();
+  box.innerHTML = road() + '<div id="st"></div>';
+  const st = box.querySelector('#st'), id = PLAN[M.step].id;
+  const nxt = r => { M.res[id] = r; M.step++; saveMission(false); stepMission(); };
+  ({probe: () => probeStation(st, nxt), listen: () => listenStation(st, nxt, 5), build: () => buildStation(st, nxt, 3),
+    trace: () => traceStation(st, nxt), num: () => numberStation(st, nxt, 4)})[id]();
+}
+function saveMission(done){
+  const prev = recs['plan/s-'+M.id] || {};
+  const d = Object.assign({}, prev, {by:'home', src:'corner', date: today(), time: prev.time || new Date().toTimeString().slice(0,5), week: weekN(),
+    created: prev.created || M.created, done: done || !!prev.done, corner: M.res});
+  if(M.res.probe) d.probe = M.res.probe.map(x => ({item:x.item, r:x.r}));
+  recs['plan/s-'+M.id] = d; put('plan/s-'+M.id, d).catch(()=>{});
+}
+function finishMission(){
+  saveMission(true); addStars(3);
+  if(window.FamilyPass){ FamilyPass.xp(500,'مهمة اليوم'); FamilyPass.progress('mission'); FamilyPass.victory('خلّصت مهمة اليوم!'); }
+  $('#mBox').innerHTML = `<div class="end"><div class="e">🏆</div><h2>خلّصت مهمة اليوم!</h2><p>تعبت وكمّلت، وهذا اللي يسوّيه الأبطال 💪</p>
+    <div class="controls"><button class="btn primary" id="toPlay">🎮 العب شوي</button></div></div>`;
+  $('#toPlay').onclick = () => $$('.tab')[1].click(); M = null;
+}
+
+/* =========================================================
+   🎮 العب — نفس المحطات بدون أخته
+   ========================================================= */
+function playHome(){
+  const box = $('#pBox');
+  box.innerHTML = `<h2>🎮 اختر لعبة</h2><div class="controls">
+    <button class="btn primary" data-g="listen">🎧 اسمع واختار</button><button class="btn blue" data-g="build">🧩 ركّب الصوت</button>
+    <button class="btn" data-g="num">🔢 الرقم الناقص</button><button class="btn" data-g="trace">✍️ ارسم</button></div>`;
+  box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    const back = r => { logPlay(b.dataset.g, r); if(window.FamilyPass){ FamilyPass.xp(200); FamilyPass.progress('round'); }
+      box.innerHTML = `<div class="end"><div class="e">🌟</div><h2>أحسنت!</h2><div class="controls"><button class="btn primary" id="again">العب مرة ثانية</button><button class="btn" id="menu">ألعاب ثانية</button></div></div>`;
+      box.querySelector('#again').onclick = () => b.click(); box.querySelector('#menu').onclick = playHome; };
+    ({listen: () => listenStation(box, back, 8), build: () => buildStation(box, back, 5), num: () => numberStation(box, back, 6), trace: () => traceStation(box, back)})[b.dataset.g]();
+  });
+}
+function logPlay(g, r){
+  const p = 'plan/g-' + today().replace(/-/g,''), prev = (recs[p] && recs[p].plays) ? recs[p] : {date: today(), plays: []};
+  const add = (r && r.log ? r.log : []).map(x => ({item:x.item, ok:x.ok, g, at:Date.now()}));
+  const d = {date: today(), week: weekN(), plays: prev.plays.concat(add)}; recs[p] = d; put(p, d).catch(()=>{});
+}
+
+/* =========================================================
+   🏆 إنجازاتي
+   ========================================================= */
+function renderWins(){
+  const ss = Object.entries(recs).filter(([p,d]) => p.startsWith('plan/s-') && d && d.probe);
+  const won = [...new Set(ss.flatMap(([,d]) => d.probe.filter(x => x.r==='ok').map(x => x.item)))];
+  const days = ss.filter(([,d]) => d.done).length;
+  $('#wBox').innerHTML = `<h2>🏆 إنجازاتي</h2>
+    <p>⭐ نجومك: <b>${AR(stars())}</b> · 🚀 مهام خلصتها: <b>${AR(days)}</b> · 📅 الأسبوع <b>${AR(weekN())}</b> من ٦</p>
+    <h2 style="margin-top:14px">بطاقات صرت تقرأها لحالك</h2>
+    ${won.length ? `<div class="wins">${won.map(w=>`<span>⭐ ${esc(w)}</span>`).join('')}</div><p class="muted">قبل كم أسبوع ما كنت تعرف هذي، والحين صارت لك 💪</p>` : '<p class="muted">تظهر هنا البطاقات اللي تقرأها في تحدّي البداية.</p>'}`;
+}
+
+/* =========================================================
+   👩‍🏫 لأختي — توجيهات + الانتقال للأسبوع التالي
+   ========================================================= */
+function mastery(){
+  const w = weekN();
+  const hs = Object.values(recs).filter(d => d && d.by==='home' && d.week===w && d.done && (d.probe||[]).filter(x=>x.r).length===4).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,2);
+  return hs.length===2 && hs.every(s => s.probe.filter(x=>x.r==='ok').length >= 3);
+}
+function renderSis(){
+  const m = mastery(), w = weekN(), miss = cards().filter(c => !audio(c));
+  $('#sBox').innerHTML = `<h2>👩‍🏫 لأخت جواد</h2>
+    <ul>
+      <li>اختاري <b>«أختي معي»</b> في المهمة. أول محطة «تحدّي البداية»: يقرأ ٤ بطاقات، وأنتِ تضغطين الزر الصغير <b>✓</b> إذا قرأها لحاله، أو <b>↻</b> إذا لا. لا تساعدينه فيها.</li>
+      <li>باقي المحطات يصحّح نفسه بنفسه: إذا غلط تلمع البطاقة الصح ويسمع صوتها. ما فيه أحمر.</li>
+      <li>المهمة ~٨ دقائق. إذا تعب وقّفي، وتنحفظ المحطات اللي خلّصها.</li>
+      <li>امدحي المحاولة: «عجبني إنك جربت مرة ثانية».</li>
+    </ul>
+    ${miss.length ? `<p>🎙️ بطاقات بدون صوت: <span style="font-family:var(--stim);font-size:1.3em">${miss.join('  ')}</span><br><a class="btn blue" style="display:inline-flex;align-items:center;text-decoration:none" href="game.html#rec">سجّلي أصوات الأسبوع</a></p>` : '<p>🎙️ كل أصوات الأسبوع مسجّلة ✓</p>'}
+    <p>الأسبوع الحالي: <b>${AR(w)}</b> من ٦ ${m ? '— <b>أتقنه ✓</b>' : '— الانتقال بعد ٣ من ٤ في تحدّي البداية، مرتين ورا بعض.'}</p>
+    <div class="controls">${w<6 ? `<button class="btn ${m?'primary':''}" id="nw">${m?'انتقلي للأسبوع '+AR(w+1)+' ←':'انتقال يدوي للأسبوع التالي'}</button>` : ''}${w>1?'<button class="btn" id="pw">→ ارجعي أسبوع</button>':''}</div>
+    <p class="muted" style="margin-top:14px">الخطة التفصيلية وسجل الجلسات: <a href="plan.html">صفحة الخطة</a></p>`;
+  const set = n => { const s = Object.assign({}, recs['plan/state'], {week:n}); recs['plan/state']=s; put('plan/state', s).catch(()=>{}); toast('صار الأسبوع '+AR(n)); renderSis(); };
+  if($('#nw')) $('#nw').onclick = () => { if(!m && !confirm('ما تحقق معيار الإتقان بعد. تنقلينه؟')) return; set(w+1); };
+  if($('#pw')) $('#pw').onclick = () => set(w-1);
+}
+
+/* ---------- التشغيل ---------- */
+let mi = 0; setInterval(() => { $('#motto').textContent = MOTTOS[++mi % MOTTOS.length]; }, 7000);
+function setupPass(){
+  if(!window.FamilyPass) return;
+  FamilyPass.init({ kid:'jawad', name:'باتل باس جواد',
+    load: () => recs['pass/jawad'],
+    save: d => { recs['pass/jawad'] = JSON.parse(JSON.stringify(d)); put('pass/jawad', recs['pass/jawad']).catch(()=>{}); },
+    host: $('#fpHost'),
+    quests: [ {id:'mission', icon:'🚀', title:'خلّص مهمة اليوم', xp:500}, {id:'round', icon:'🎮', title:'العب لعبتين', xp:300, goal:2} ],
+    weekly: [ {id:'mission', icon:'🔥', title:'خلّص ٤ مهام هذا الأسبوع', xp:2000, goal:4} ] });
+}
+if(!window.convex){ $('#mBox').innerHTML = '<p>تعذّر الاتصال. تأكد من الإنترنت.</p>'; }
+else {
+  const client = new convex.ConvexClient("https://cheerful-civet-746.convex.cloud");
+  put = (path, data) => client.mutation(convex.anyApi.records.put, {path, data});
+  client.onUpdate(convex.anyApi.records.all, {}, rows => {
+    rows.forEach(r => { if(r.path.startsWith('plan/') || r.path==='pass/jawad') { if(!(M && r.path==='plan/s-'+M.id)) recs[r.path] = r.data; } });
+    $('#starCount').textContent = AR(stars());
+    if(!ready){ ready = true; setupPass(); missionHome(); } else if(window.FamilyPass) FamilyPass.reload();
+  });
+}
+</script>
+</body>
+</html>
