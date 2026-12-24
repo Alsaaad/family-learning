@@ -22,4 +22,4 @@ console.log(`jawad: copied ${k} of ${rows.length} records`)
 // جهاد: الحالة الكاملة (القصص، الآيات، النجوم، الأرشيف…) — تُقرأ من القديمة عبر دمج حالة فارغة، ثم تُدمج في الجديدة
 const oldState = await call(OLD, 'mutation', 'kidState:mergeState', { code: W, kid: 'jehad', state: {} })
 const merged = await call(NEW, 'mutation', 'kidState:mergeState', { code: W, kid: 'jehad', state: oldState })
-console.log(`jehad state: stars=${merged.stars} stories=${Object.keys(merged.stories || {}).length} ayat=${Object.keys(merged.ayat || {}).length} surah=${merged.qSurah}`)
+console.log("jehad state merged")
