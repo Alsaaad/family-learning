@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFB74D">
+<title>ركن رزان</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦉</text></svg>">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<header>
+  <h1><span class="logo">🦉</span> ركن رزان</h1>
+  <button class="btn ghost sm" data-guide>📘 دليل الماما</button>
+</header>
+<div id="guide">
+  <h2>📘 دليل الماما</h2>
+  <p><b>منهج المدرسة جاهز:</b> التطبيق مضبوط على كتاب لغتي — حرف الأسبوع <b>س</b>، والحروف قبله (م ب ل د ن ر ص ف) محسوبة مأخوذة. لما تبدأ المدرسة حرفًا جديدًا اضغطي في «👩 الماما» زر «بدأنا الحرف التالي». كذا المهمة ما تعطيها إلا اللي تعرفه، والكلمات تكون من حروفها فقط. ولما المدرسة تبدأ حرفًا جديدًا اختاريه هناك، والحرف القديم ينضاف تلقائيًا.</p>
+  <p><b>الجلسة اليومية (≈١٥ دقيقة):</b> افتحي «🚀 مهمتي» واضغطي «هيّا نبدأ». البومة 🦉 تقرأ التعليمات بصوت، وزر 🔊 يعيدها.</p>
+  <p><b>أنتِ الحَكَم:</b> بعد أن تقرأ رزان اضغطي «✅ قرأتها صح» أو «🔁 نعيدها». الصوت الآلي للمساعدة فقط ولا يحكم على قراءتها. في ألعاب «اختاري الصورة» رزان تنقر بنفسها.</p>
+  <p><b>🔁 أول مرة:</b> تظهر مساعدة وخانة «ماذا قالت؟» اختيارية. <b>🔁 ثاني مرة:</b> تنتقل البطاقة لآخر الخطوة، وتعود في مهمة الغد حتى تقرأها صحيحة من أول مرة.</p>
+  <p><b>الإتقان يُحسب تلقائيًا:</b> الحرف = صحيح من أول مرة في يومين مختلفين. الدرس = ٨٠٪ من أول مرة. الآية = تسميع من الحفظ من أول مرة في يومين مختلفين.</p>
+  <p><b>أصوات الحروف:</b> انطقي <b>الصوت</b> لا الاسم («سْ» لا «سين»). الصوت الآلي قد يقرأ الحرف المفرد باسمه؛ لذلك المرجع هو الكلمة المفتاحية (🐟 سَمَكَةٌ لحرف س).</p>
+  <p><b>القرآن:</b> كل قصار السور موجودة. اختاري سورة المدرسة من «👩 الماما» (الآن: الماعون). الآية الجديدة نسمعها ونردّدها فقط في يومها، والتسميع من الحفظ يبدأ غدًا. لا أكثر من آيتين تحت الحفظ، وحدّ القرآن ٨ دقائق.</p>
+  <p><b>إذا تعبت رزان:</b> توقّفي. التقدّم محفوظ والمهمة تكمل من حيث توقّفت. لا عقاب ولا درجات — نجوم فقط.</p>
+  <p><b>نهاية المهمة:</b> رزان تفتح الهدية 🎁، وأنتِ تختارين مزاجها. كل شيء يُحفظ تلقائيًا، وتتابعين التقدّم والسجل الكامل لكل مهمة من صفحة المتابعة.</p>
+  <button class="btn ghost sm" data-guide>إغلاق</button>
+</div>
+<nav class="tabs">
+  <button data-tab="mission" data-tabsay="مُهِمَّتِي" class="active t1"><i>🚀</i>مهمتي</button>
+  <button data-tab="journey" data-tabsay="رِحْلَتِي" class="t2"><i>🗺️</i>رحلتي</button>
+  <button data-tab="letters" data-tabsay="الحُرُوف" class="t3"><i>🔤</i>الحروف</button>
+  <button data-tab="reading" data-tabsay="القِرَاءَة" class="t4"><i>📖</i>القراءة</button>
+  <button data-tab="quran" data-tabsay="القُرْآن" class="t5"><i>🌙</i>القرآن</button>
+  <button data-tab="english" data-tabsay="English" class="t6"><i>🇬🇧</i>English</button>
+  <button data-tab="progress" data-tabsay="نُجُومِي" class="t7"><i>⭐</i>نجومي</button>
+  <button data-tab="mom" class="t8"><i>👩</i>الماما</button>
+</nav>
+<main>
+  <section id="mission" class="panel active"><div id="missionBox"></div>
+    <details class="teacher"><summary>👩 للماما</summary><p>اجلسي بجانبها. اضغطي ✅ فقط إذا قرأت صحيحًا من نفسها. مع 🔁 شجّعيها: «نحاول مرة ثانية معًا». لا تستخدمي كلمة «خطأ».</p></details></section>
+  <section id="journey" class="panel"><div id="journeyBox"></div></section>
+  <section id="letters" class="panel"><div id="lettersBox"></div></section>
+  <section id="reading" class="panel"><div id="readingBox"></div></section>
+  <section id="quran" class="panel"><div id="quranBox"></div></section>
+  <section id="english" class="panel"><div id="englishBox"></div></section>
+  <section id="progress" class="panel"><div id="progressBox"></div></section>
+  <section id="mom" class="panel"><div id="momBox"></div></section>
+</main>
+<script src="letters.js?v=3"></script>
+<script src="lessons.js?v=1"></script>
+<script src="stories.js?v=1"></script>
+<script src="quran.js?v=3"></script>
+<script src="english.js?v=1"></script>
+<script src="sync-config.js?v=1"></script>
+<script src="core.js?v=3"></script>
+<script src="quran-ui.js?v=3"></script>
+<script src="mission.js?v=3"></script>
+<script src="ui.js?v=3"></script>
+<script src="cloud.js?v=2"></script>
+</body>
+</html>
