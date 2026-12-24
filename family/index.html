@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="متابعة العائلة">
+<title>متابعة العائلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FDFBF7;--surface:#F4F1EA;--card:#FAF6EE;--ink:#1A1A2E;--muted:#55556A;--line:#E4DCCD;--orange:#E67E22;--orange-soft:#FBE3CC;--green-soft:#DCEFE2;--blue:#2F80C0;--blue-soft:#D8EAF7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Readex Pro","Geeza Pro",Tahoma,sans-serif;font-size:17px;line-height:1.7}
+.wrap{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 60px}
+h1{font-size:24px;margin:0}h2{font-size:22px;margin:0}
+.top,.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.head{margin-bottom:10px}
+.muted{color:var(--muted);font-size:14px}
+.btn{font:600 15px/1.4 inherit;font-family:inherit;border-radius:14px;border:2px solid var(--line);background:var(--surface);padding:8px 16px;min-height:44px;cursor:pointer;color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+a.more{color:#1F6399;font-weight:600;font-size:15px;padding:10px 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:16px}
+.alert{border-radius:14px;padding:8px 14px;margin-bottom:10px;font-weight:600;font-size:16px}
+.alert.warn{background:var(--orange-soft)}.alert.good{background:var(--green-soft)}.alert.info{background:var(--blue-soft)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 14px}
+.facts .l{font-size:13px;color:var(--muted);font-weight:600}
+.facts .v{font-size:21px;font-weight:700;line-height:1.4}
+.facts .s{font-size:13px;color:var(--muted)}
+.ct{font-size:15px;font-weight:600;margin-bottom:4px}
+.plot{position:relative;display:flex;align-items:flex-end;gap:2px;height:112px;border-bottom:2px solid var(--line);padding-top:22px}
+.col{flex:1 1 0;max-width:56px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:var(--ink)}
+.col i{display:block;width:min(24px,80%);background:var(--blue);border-radius:4px 4px 0 0;min-height:3px}
+.col:hover i,.col:focus-visible i{background:#1F6399}
+.col:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-radius:6px}
+.col b{font-size:13px;line-height:1;margin-bottom:6px;white-space:nowrap}
+.read{min-height:26px;font-size:14px;color:var(--muted);margin-top:4px}
+details summary{cursor:pointer;color:#1F6399;font-weight:600;font-size:14px;padding:8px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted)}
+.login{max-width:420px;margin:40px auto;text-align:center}
+.login input{font-family:inherit;font-size:20px;border-radius:14px;border:2px solid var(--line);padding:8px 14px;width:100%;margin:10px 0;text-align:center;background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p class="muted">… جارٍ التحميل</p></main>
+<script src="learners.js?v=1"></script>
+<script>
+(() => {
+  const F = window.FAMILY, app = document.getElementById('app');
+  const TZ = 'Asia/Riyadh', KEY = 'family-parent-code';
+  const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+
+  // الرمز من الرابط يُحفظ على الجهاز ثم يُزال من شريط العنوان
+  let code = new URLSearchParams(location.search).get('code');
+  if (code) history.replaceState(null, '', location.pathname);
+  else code = store.get(KEY) || store.get('jehad-parent-code') || '';
+
+  async function q(path, args) {
+    const r = await fetch(`${F.url}/api/query`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, args, format: 'json' }) });
+    const j = await r.json();
+    if (j.status !== 'success') throw new Error('query');
+    return j.value;
+  }
+
+  /* --- التواريخ بتوقيت السعودية، والأسبوع يبدأ الأحد --- */
+  const today = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+  const noon = k => new Date(k + 'T12:00:00Z');
+  const gapOf = k => Math.round((noon(today()) - noon(k)) / 864e5);
+  const weekStart = () => { const d = noon(today()); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.toISOString().slice(0, 10); };
+  const dayName = k => noon(k).toLocaleDateString('ar-u-ca-gregory-nu-arab', { weekday: 'long', timeZone: 'UTC' });
+  const dm = k => noon(k).toLocaleDateString('ar-u-ca-gregory-nu-arab', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const days = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? 'أيام' : 'يوم'}`;
+  const ago = n => n <= 0 ? 'اليوم' : n === 1 ? 'أمس' : `قبل ${days(n)}`;
+
+  /* --- كل مصدر يرجّع الشكل نفسه: جلسات {date, at, done, ok, n} الأحدث أولًا + ملاحظات --- */
+  const dig = (o, p) => (p || '').split('.').reduce((x, k) => x == null ? x : x[k], o);
+  const SOURCES = {
+    sessions(L, d) {
+      const list = (d.sessions || []).map(s => ({ date: s.date, at: s.createdAt, done: true, ok: dig(s.stats, L.metric.ok), n: dig(s.stats, L.metric.n) }));
+      const notes = [], snap = d.snapshot;
+      if (list[0] && snap && list[0].at - snap.updatedAt > 864e5)
+        notes.push(['info', `🔄 آخر جلسة أحدث من آخر مزامنة (${dm(new Date(snap.updatedAt).toLocaleDateString('en-CA', { timeZone: TZ }))}). تأكد أن جهازه يفتح الرابط الجديد.`]);
+      return { list, notes };
+    },
+    plan(L, rows) {
+      const by = {}; rows.forEach(r => { by[r.path] = r.data; });
+      const all = Object.keys(by).filter(p => p.startsWith('plan/s-')).map(p => by[p])
+        .filter(s => s && s.date && s.by === 'home' && (s.done || (s.probe || []).some(x => x.r)))
+        .sort((a, b) => (b.created || 0) - (a.created || 0));
+      const list = all.map(s => { const p = (s.probe || []).filter(x => x.r); return { date: s.date, at: s.created, done: !!s.done, week: s.week, ok: p.length ? p.filter(x => x.r === 'ok').length : null, n: p.length }; });
+      const week = ((by['plan/state'] || {}).week | 0) || 1, notes = [];
+      // نفس شرط الإتقان في الخطة: ٣ من ٤ في آخر جلستين مكتملتين
+      const two = list.filter(s => s.done && s.week === week && s.n === 4).slice(0, 2);
+      if (two.length === 2 && two.every(s => s.ok >= 3) && week < 6) notes.push(['good', `✅ جاهز ينتقل إلى الأسبوع ${ar(week + 1)} من الخطة.`]);
+      return { list, notes };
+    }
+  };
+
+  function chart(L, list) {
+    const pts = list.filter(s => s.n > 0 && s.ok != null).slice(0, 10).reverse();
+    if (!pts.length) return '';
+    const say = s => `${dayName(s.date)} ${dm(s.date)}: ${ar(s.ok)} من ${ar(s.n)}${s.done ? '' : ' (لم تكتمل)'}`;
+    const last = pts[pts.length - 1];
+    return `<div class="ct">${esc(L.metric.label)} <span class="muted">آخر ${ar(pts.length)} جلسات، الأقدم يمينًا</span></div>
+      <div class="plot">${pts.map((s, i) => `<button type="button" class="col" data-say="${esc(say(s))}" aria-label="${esc(say(s))}">${i === pts.length - 1 ? `<b>${ar(s.ok)} من ${ar(s.n)}</b>` : ''}<i style="height:${Math.round(s.ok / s.n * 78)}%"></i></button>`).join('')}</div>
+      <div class="read" data-def="${esc(say(last))}">${esc(say(last))}</div>
+      <details><summary>عرض كجدول</summary><table><thead><tr><th>التاريخ</th><th>النتيجة</th></tr></thead><tbody>
+      ${pts.slice().reverse().map(s => `<tr><td>${dayName(s.date)} ${dm(s.date)}</td><td>${ar(s.ok)} من ${ar(s.n)}${s.done ? '' : ' (لم تكتمل)'}</td></tr>`).join('')}</tbody></table></details>`;
+  }
+
+  function card(L, res) {
+    const link = L.page ? `<a class="more" href="${esc(L.page.href)}${L.page.code ? '?code=' + encodeURIComponent(code) : ''}">التفاصيل</a>` : '';
+    const head = `<div class="head"><h2>${L.emoji || '📘'} ${esc(L.name)}</h2>${link}</div>`;
+    if (res.error) return `<section class="card">${head}<div class="alert info">تعذّر تحميل بياناته. اضغط تحديث.</div></section>`;
+    const { list, notes } = res;
+    if (!list.length) return `<section class="card">${head}<p class="muted">لا توجد جلسات مسجّلة في القاعدة بعد. تظهر هنا بعد أول مهمة.</p></section>`;
+    const last = list[0], gap = gapOf(last.date), wk = list.filter(s => s.date >= weekStart()), full = wk.filter(s => s.done).length;
+    const m = list.find(s => s.n > 0 && s.ok != null);
+    const al = [...(gap >= F.gapDays ? [['warn', `⏰ مرّت ${ar(gap)} ${gap <= 10 ? 'أيام' : 'يومًا'} بدون جلسة.`]] : []), ...notes];
+    return `<section class="card">${head}${al.map(([t, x]) => `<div class="alert ${t}">${x}</div>`).join('')}
+      <div class="facts"><div><div class="l">آخر جلسة</div><div class="v">${ago(gap)}</div><div class="s">${dayName(last.date)} ${dm(last.date)}</div></div>
+      <div><div class="l">هذا الأسبوع</div><div class="v">${ar(wk.length)} ${wk.length >= 3 && wk.length <= 10 ? "جلسات" : "جلسة"}</div><div class="s">${full < wk.length ? `اكتمل منها ${ar(full)}` : 'من الأحد'}</div></div>
+      <div><div class="l">آخر نتيجة</div><div class="v">${m ? `${ar(m.ok)} من ${ar(m.n)}` : '—'}</div><div class="s">${esc(L.metric.label)}</div></div></div>
+      ${chart(L, list)}</section>`;
+  }
+
+  function login(msg) {
+    app.innerHTML = `<form class="login card"><h1>متابعة العائلة</h1><p class="muted">${msg || 'أدخل رمز المتابعة'}</p>
+      <input type="password" id="code" autocomplete="current-password" aria-label="رمز المتابعة"><button class="btn primary">دخول</button></form>`;
+    app.querySelector('form').onsubmit = e => { e.preventDefault(); code = document.getElementById('code').value.trim(); refresh(); };
+  }
+
+  async function refresh() {
+    if (!code) return login();
+    // الرمز يُتحقق منه في الخادم، ولا يُعرض شيء (حتى جواد) قبل قبوله
+    const got = {};
+    let ok = false, bad = false;
+    await Promise.all(F.learners.map(async L => {
+      try { const d = await q('progress:dashboard', { code, kid: L.id }); if (d) { ok = true; got[L.id] = d; } else bad = true; } catch (e) {}
+    }));
+    if (bad) { store.del(KEY); code = ''; return login('الرمز غير صحيح، حاول مرة أخرى.'); }
+    if (!ok) { app.innerHTML = '<div class="card"><p>تعذّر الاتصال. تأكد من الإنترنت.</p><button class="btn" id="re">تحديث</button></div>'; document.getElementById('re').onclick = refresh; return; }
+    store.set(KEY, code);
+    let rows = null;
+    if (F.learners.some(L => L.source === 'plan')) { try { rows = await q('records:all', {}); } catch (e) {} }
+    const html = F.learners.map(L => {
+      let res; const data = L.source === 'plan' ? rows : got[L.id];
+      try { res = data ? SOURCES[L.source || 'sessions'](L, data) : { error: true }; } catch (e) { res = { error: true }; }
+      return card(L, res);
+    }).join('');
+    const t = new Date().toLocaleTimeString('ar-u-nu-arab', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+    app.innerHTML = `<div class="top"><div><h1>متابعة العائلة</h1><span class="muted">آخر تحديث ${t}</span></div><button class="btn" id="re">تحديث</button></div>${html}`;
+    document.getElementById('re').onclick = e => { e.target.textContent = '…'; refresh(); };
+    app.querySelectorAll('.plot').forEach(p => {
+      const out = p.nextElementSibling, set = e => { const c = e.target.closest('.col'); if (c) out.textContent = c.dataset.say; };
+      ['mouseover', 'focusin', 'click'].forEach(ev => p.addEventListener(ev, set));
+      p.addEventListener('mouseleave', () => { out.textContent = out.dataset.def; });
+    });
+  }
+  refresh();
+})();
+</script>
+</body>
+</html>
