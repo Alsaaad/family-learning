@@ -177,8 +177,8 @@ function choiceRound({box, n, make, title, onEnd}){
         tries++; miss++; b.classList.add('shake','dim');
         const rb = [...box.querySelectorAll('.choice')].find(x => q.opts[+x.dataset.k]===q.answer);
         rb.classList.add('glow'); box.querySelector('#cheer').textContent = 'هذي هي 👆 جرّب تضغطها';
-        await play(q.answer); locked = false;
-        if(tries >= 2){ i++; setTimeout(next, 600); }
+        await play(q.answer);
+        if(tries >= 2){ i++; setTimeout(next, 600); } else locked = false; // يبقى مقفلًا: ضغطة ثانية كانت تتخطّى سؤالًا أو محطة
       }
     });
   };
@@ -214,7 +214,7 @@ function buildStation(box, onEnd, n=3){
   let i = 0, ok = 0, log = [];
   const next = () => {
     if(i >= n) return onEnd({ok, n, log});
-    const ans = pick(pool), [L, H] = [...ans]; let step = 0, tries = 0;
+    const ans = pick(pool), [L, H] = [...ans]; let step = 0, tries = 0, lock = false;
     const draw = () => {
       const opts = step===0 ? shuffle(letters).slice(0,3).concat(letters.slice(0,3).includes(L)?[]:[]) : hars;
       const list = step===0 ? shuffle([L, ...shuffle(letters.filter(x=>x!==L)).slice(0,2)]) : shuffle(hars);
@@ -225,10 +225,12 @@ function buildStation(box, onEnd, n=3){
       box.querySelector('.hear').onclick = () => play(ans);
       if(step===0) setTimeout(() => play(ans), 300);
       box.querySelectorAll('.choice').forEach(b => b.onclick = async () => {
+        if(lock) return;
         const target = step===0 ? L : H;
         if(b.dataset.v === target){
+          lock = true;
           b.classList.add('right');
-          if(step===0){ step = 1; setTimeout(draw, 500); }
+          if(step===0){ step = 1; setTimeout(() => { lock = false; draw(); }, 500); }
           else { box.querySelector('.slot').textContent = ans; box.querySelector('#cheer').textContent = pick(CHEERS);
             if(!tries){ ok++; addStars(1); } log.push({item:ans, ok:!tries}); await play(ans); i++; setTimeout(next, 700); }
         } else {
@@ -303,7 +305,8 @@ function stepMission(){
   if(M.step >= PLAN.length) return finishMission();
   box.innerHTML = road() + '<div id="st"></div>';
   const st = box.querySelector('#st'), id = PLAN[M.step].id;
-  const nxt = r => { M.res[id] = r; M.step++; saveMission(false); stepMission(); };
+  let used = false;
+  const nxt = r => { if(used || !M) return; used = true; M.res[id] = r; M.step++; saveMission(false); stepMission(); };
   ({probe: () => probeStation(st, nxt), listen: () => listenStation(st, nxt, 5), build: () => buildStation(st, nxt, 3),
     trace: () => traceStation(st, nxt), num: () => numberStation(st, nxt, 4)})[id]();
 }
@@ -311,14 +314,36 @@ function saveMission(done){
   const prev = recs['plan/s-'+M.id] || {};
   const d = Object.assign({}, prev, {by:'home', src:'corner', date: today(), time: prev.time || new Date().toTimeString().slice(0,5), week: weekN(),
     created: prev.created || M.created, done: done || !!prev.done, corner: M.res});
+  if(M.dur) d.dur = M.dur;
   if(M.res.probe) d.probe = M.res.probe.map(x => ({item:x.item, r:x.r}));
   recs['plan/s-'+M.id] = d; put('plan/s-'+M.id, d).catch(()=>{});
 }
+/* ملخص المهمة لواتساب — نفس طريقة ركن جهاد (wa.me)، يُبنى من السجل المحفوظ. للكبار فقط */
+function missionSummary(d){
+  const c = d.corner || {}, p = (d.probe||[]).filter(x => x.r), L = [`🧩 مهمة جواد — ${d.date}`];
+  const again = log => { const u = [...new Set(log)]; return u.length ? ` — نراجع: ${u.join('، ')}` : ''; };
+  const line = (name, r) => { if(r && r.n) L.push(`${name}: ${AR(r.ok)} من ${AR(r.n)}${again((r.log||[]).filter(x => !x.ok).map(x => x.item))}`); };
+  if(d.dur) L.push(`⏱️ المدة: ${AR(d.dur)} دقيقة`);
+  if(p.length) L.push(`⚡ تحدّي البداية: ${AR(p.filter(x => x.r==='ok').length)} من ${AR(p.length)} لحاله${again(p.filter(x => x.r!=='ok').map(x => x.item))}`);
+  else L.push('⚡ تحدّي البداية: ما انعمل (بدأ لحاله)');
+  line('🎧 اسمع واختار', c.listen); line('🧩 ركّب الصوت', c.build);
+  if(c.trace && c.trace.item) L.push(`✍️ رسم: ${c.trace.item}${c.trace.drew ? ' ✅' : ' — تخطّاها'}`);
+  line('🔢 الرقم الناقص', c.num);
+  L.push(`📅 الأسبوع ${AR(d.week||weekN())} من ٦${(d.week||weekN())===weekN() && weekN()<6 && mastery() ? ' — ✅ جاهز ينتقل للأسبوع التالي' : ''}`);
+  return L.join('\n');
+}
+const waLink = d => 'https://wa.me/?text=' + encodeURIComponent(missionSummary(d));
+function lastMission(){ return Object.entries(recs).filter(([p,d]) => p.startsWith('plan/s-c') && d && d.done && d.corner).map(([,d]) => d).sort((a,b) => (b.created||0)-(a.created||0))[0]; }
+
 function finishMission(){
+  M.dur = Math.max(1, Math.round((Date.now() - M.created)/60000));
   saveMission(true); addStars(3);
+  const rec = recs['plan/s-'+M.id];
   if(window.FamilyPass){ FamilyPass.xp(500,'مهمة اليوم'); FamilyPass.progress('mission'); FamilyPass.victory('خلّصت مهمة اليوم!'); }
   $('#mBox').innerHTML = `<div class="end"><div class="e">🏆</div><h2>خلّصت مهمة اليوم!</h2><p>تعبت وكمّلت، وهذا اللي يسوّيه الأبطال 💪</p>
-    <div class="controls"><button class="btn primary" id="toPlay">🎮 العب شوي</button></div></div>`;
+    <div class="controls"><button class="btn primary" id="toPlay">🎮 العب شوي</button></div>
+    <p class="muted" style="margin-top:22px">👩‍🏫 لأختي: <a id="waEnd" target="_blank" rel="noopener" style="display:inline-block;padding:10px 6px;color:inherit;font-weight:600">💬 أرسلي الملخص واتساب</a></p></div>`;
+  $('#waEnd').href = waLink(rec);
   $('#toPlay').onclick = () => $$('.tab')[1].click(); M = null;
 }
 
@@ -366,7 +391,9 @@ function mastery(){
 }
 function renderSis(){
   const m = mastery(), w = weekN(), miss = cards().filter(c => !audio(c));
+  const lm = lastMission();
   $('#sBox').innerHTML = `<h2>👩‍🏫 لأخت جواد</h2>
+    ${lm ? `<p class="muted" style="white-space:pre-line">${esc(missionSummary(lm))}</p><a class="btn blue" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:14px" target="_blank" rel="noopener" href="${waLink(lm)}">💬 أرسلي ملخص آخر مهمة</a>` : ''}
     <ul>
       <li>اختاري <b>«أختي معي»</b> في المهمة. أول محطة «تحدّي البداية»: يقرأ ٤ بطاقات، وأنتِ تضغطين الزر الصغير <b>✓</b> إذا قرأها لحاله، أو <b>↻</b> إذا لا. لا تساعدينه فيها.</li>
       <li>باقي المحطات يصحّح نفسه بنفسه: إذا غلط تلمع البطاقة الصح ويسمع صوتها. ما فيه أحمر.</li>
