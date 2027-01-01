@@ -30,7 +30,7 @@ h2{font-size:calc(var(--fs)*1.25);margin:0 0 6px;line-height:1.5}
 .motto{margin:4px 0 0;font-size:calc(var(--fs)*.85)}
 .hero-side{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .stars-chip{background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 18px;font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
 .tab{display:flex;flex-direction:column;align-items:center;background:var(--surface);border:3px solid transparent;border-radius:20px;padding:10px 4px;font-size:calc(var(--fs)*1.2);min-height:84px}
 .tab span{font-size:calc(var(--fs)*.68);font-weight:600}
 .tab.active{background:var(--card);border-color:var(--orange)}
@@ -76,6 +76,13 @@ h2{font-size:calc(var(--fs)*1.25);margin:0 0 6px;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:999px;opacity:0;transition:.3s;z-index:50}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .fp-host{display:flex}
+@media (max-width:620px){.tabs{grid-template-columns:repeat(5,1fr);gap:6px}.tab{min-height:74px;padding:8px 2px}}
+.pr-top{display:flex;justify-content:space-between;font-size:calc(var(--fs)*.8)}
+.pr-bar{height:10px;background:var(--surface);border-radius:99px;overflow:hidden;margin:6px 0 10px}.pr-bar i{display:block;height:100%;background:var(--green);transition:width .4s}
+.pr-stage{position:relative;background:linear-gradient(180deg,var(--blue-soft),var(--card));border-radius:22px;padding:8px}
+#prFig{display:block;width:min(100%,340px);margin:70px auto 0}
+.pr-bubble{position:absolute;top:8px;right:8px;left:8px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:8px 14px;font-family:var(--stim);font-size:calc(var(--fs)*.95);line-height:1.7;max-height:150px;overflow:auto;text-align:right}
+.pr-bubble:after{content:"";position:absolute;bottom:-12px;right:50%;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
 </style>
 </head>
 <body>
@@ -94,12 +101,14 @@ h2{font-size:calc(var(--fs)*1.25);margin:0 0 6px;line-height:1.5}
   <nav class="tabs">
     <button class="tab active" data-tab="mission">🚀<span>مهمتي</span></button>
     <button class="tab" data-tab="play">🎮<span>العب</span></button>
+    <button class="tab" data-tab="pray">🕌<span>صلاتي</span></button>
     <button class="tab" data-tab="wins">🏆<span>إنجازاتي</span></button>
     <button class="tab" data-tab="sis">👩‍🏫<span>لأختي</span></button>
   </nav>
 
   <section id="mission" class="panel active"><div id="mBox" class="card"><p class="muted">جارٍ التحميل…</p></div></section>
   <section id="play" class="panel"><div id="pBox" class="card"></div></section>
+  <section id="pray" class="panel"><div id="prBox" class="card"></div></section>
   <section id="wins" class="panel"><div id="wBox" class="card"></div></section>
   <section id="sis" class="panel"><div id="sBox" class="card"></div></section>
 </div>
@@ -149,7 +158,7 @@ function addStars(n){ const c = Object.assign({stars:0}, recs['plan/corner']); c
 
 /* ---------- التبويبات ---------- */
 $$('.tab').forEach(t => t.onclick = () => { $$('.tab').forEach(x => x.classList.toggle('active', x===t)); $$('.panel').forEach(p => p.classList.toggle('active', p.id===t.dataset.tab)); renderTab(t.dataset.tab); });
-function renderTab(id){ if(id==='mission' && !M) missionHome(); if(id==='play') playHome(); if(id==='wins') renderWins(); if(id==='sis') renderSis(); }
+function renderTab(id){ if(id==='mission' && !M) missionHome(); if(id==='play') playHome(); if(id==='pray' && window.JawadPrayer) JawadPrayer.home($('#prBox')); if(id==='wins') renderWins(); if(id==='sis') renderSis(); }
 
 /* =========================================================
    محطات صغيرة قابلة لإعادة الاستخدام
@@ -403,9 +412,11 @@ function renderSis(){
     ${miss.length ? `<p>🎙️ بطاقات بدون صوت: <span style="font-family:var(--stim);font-size:1.3em">${miss.join('  ')}</span><br><a class="btn blue" style="display:inline-flex;align-items:center;text-decoration:none" href="game.html#rec">سجّلي أصوات الأسبوع</a></p>` : '<p>🎙️ كل أصوات الأسبوع مسجّلة ✓</p>'}
     <p>الأسبوع الحالي: <b>${AR(w)}</b> من ٦ ${m ? '— <b>أتقنه ✓</b>' : '— الانتقال بعد ٣ من ٤ في تحدّي البداية، مرتين ورا بعض.'}</p>
     <div class="controls">${w<6 ? `<button class="btn ${m?'primary':''}" id="nw">${m?'انتقلي للأسبوع '+AR(w+1)+' ←':'انتقال يدوي للأسبوع التالي'}</button>` : ''}${w>1?'<button class="btn" id="pw">→ ارجعي أسبوع</button>':''}</div>
+    <p>🕌 أذكار «صلاتي»: ${window.JawadPrayer && JawadPrayer.missing() ? AR(JawadPrayer.missing())+' بدون صوت' : 'مسجّلة ✓'} <button class="btn blue" id="prRec" style="min-height:48px">🎙️ سجّلي الأذكار</button></p>
     <p class="muted" style="margin-top:14px">الخطة التفصيلية وسجل الجلسات: <a href="plan.html">صفحة الخطة</a></p>`;
   const set = n => { const s = Object.assign({}, recs['plan/state'], {week:n}); recs['plan/state']=s; put('plan/state', s).catch(()=>{}); toast('صار الأسبوع '+AR(n)); renderSis(); };
   if($('#nw')) $('#nw').onclick = () => { if(!m && !confirm('ما تحقق معيار الإتقان بعد. تنقلينه؟')) return; set(w+1); };
+  if($('#prRec')) $('#prRec').onclick = () => JawadPrayer.recList($('#sBox'));
   if($('#pw')) $('#pw').onclick = () => set(w-1);
 }
 
@@ -417,7 +428,7 @@ function setupPass(){
     load: () => recs['pass/jawad'],
     save: d => { recs['pass/jawad'] = JSON.parse(JSON.stringify(d)); put('pass/jawad', recs['pass/jawad']).catch(()=>{}); },
     host: $('#fpHost'),
-    quests: [ {id:'mission', icon:'🚀', title:'خلّص مهمة اليوم', xp:500}, {id:'round', icon:'🎮', title:'العب لعبتين', xp:300, goal:2} ],
+    quests: [ {id:'mission', icon:'🚀', title:'خلّص مهمة اليوم', xp:500}, {id:'round', icon:'🎮', title:'العب لعبتين', xp:300, goal:2}, {id:'prayer', icon:'🕌', title:'تعلّم صلاة في «صلاتي»', xp:300} ],
     weekly: [ {id:'mission', icon:'🔥', title:'خلّص ٤ مهام هذا الأسبوع', xp:2000, goal:4} ] });
 }
 if(!window.convex){ $('#mBox').innerHTML = '<p>تعذّر الاتصال. تأكد من الإنترنت.</p>'; }
@@ -431,5 +442,6 @@ else {
   });
 }
 </script>
+<script src="prayer.js?v=1"></script>
 </body>
 </html>
