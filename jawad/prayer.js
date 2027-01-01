@@ -125,7 +125,7 @@
   function stopAudio() { token++; if (window.__prA) window.__prA.pause(); }
 
   /* ---------- الواجهة ---------- */
-  let st = null;
+  let st = null, persist3d = null;
   function home(box) {
     stopAudio();
     const last = (recs['plan/prayer'] || {});
@@ -148,23 +148,26 @@
     box.querySelector('#prD').onclick = () => start(box, pk, surah, 'do');
     box.querySelector('#prB').onclick = () => home(box);
   }
-  function start(box, pk, surah, mode) { st = { pk, surah, mode, steps: build(pk, surah), i: 0 }; cur = P.stand; step(box); }
+  function start(box, pk, surah, mode) { st = { pk, surah, mode, steps: build(pk, surah), i: 0 }; cur = P.stand; if (window.Prayer3D && persist3d) Prayer3D.snap('stand'); step(box); }
   function step(box) {
     stopAudio();
     const s = st.steps[st.i], n = st.steps.length, pr = PRAYERS[st.pk];
     if (!s) return finish(box);
-    const txt = s.txt || s.say.filter(x => x.k).map(x => DH[x.k] + (x.x ? ` (${AR(x.x)} مرات)` : '')).join(' ۝ ');
+    const txt = s.txt || s.say.filter(x => x.k).map(x => DH[x.k] + (x.x ? ` (${AR(x.x)} مرات)` : '')).join(' • ');
     const next = st.steps[st.i + 1];
     box.innerHTML = `<div class="pr-top"><b>صلاة ${pr.name}</b><span>الركعة ${AR(s.r)} من ${AR(pr.n)}</span></div>
       <div class="pr-bar"><i style="width:${Math.round(st.i / n * 100)}%"></i></div>
-      <div class="pr-stage"><svg id="prFig" viewBox="0 0 220 210" aria-label="${esc(POSE_NAME[s.pose])}"></svg>
+      <div class="pr-stage"><div id="pr3d" aria-label="${esc(POSE_NAME[s.pose])}"></div><svg id="prFig" viewBox="0 0 220 210" hidden></svg>
         <button class="pr-bubble" id="prSay" aria-label="اسمع">🔊 ${esc(txt)}</button></div>
       <h2 style="text-align:center">${esc(s.t)}</h2><p class="muted" style="text-align:center">${esc(s.tip)}</p>
       <div class="controls">
         ${st.mode === 'do' ? `<button class="btn done" id="prNext" style="margin-top:0">✅ سويتها${next ? ' — التالي: ' + esc(next.t) : ''}</button>`
           : `<button class="btn" id="prPause">⏸ وقّف</button><button class="btn primary" id="prNext">${next ? 'التالي: ' + esc(next.t) + ' ←' : 'إنهاء ←'}</button>`}
       </div><div class="controls"><button class="btn" id="prPrev" ${st.i ? '' : 'disabled'}>→ الخطوة السابقة</button><button class="btn" id="prHome">🏠 اختيار صلاة</button></div>`;
-    const svg = box.querySelector('#prFig'); svg.innerHTML = figure(cur); moveTo(svg, s.pose);
+    const svg = box.querySelector('#prFig'), v3 = box.querySelector('#pr3d');
+    if (window.Prayer3D) { if (!persist3d) { persist3d = document.createElement('div'); persist3d.style.cssText = 'width:100%;height:100%'; }
+      v3.appendChild(persist3d); Prayer3D.mount(persist3d); Prayer3D.pose(s.pose); }
+    else { v3.hidden = true; svg.hidden = false; svg.innerHTML = figure(cur); moveTo(svg, s.pose); }
     const my = ++token;
     const run = () => sayAll(s.say, my).then(() => { if (my === token && st && st.mode === 'watch' && !st.paused) setTimeout(() => { if (my === token) { st.i++; step(box); } }, 1200); });
     setTimeout(run, 750);
